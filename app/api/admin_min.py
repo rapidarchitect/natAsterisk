@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import csv
 import io
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from fastapi.responses import PlainTextResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -15,7 +15,6 @@ from app.api.schemas import ExtensionAdminIn
 from app.db.session import get_session
 from app.models.entities import Extension, QueueSpec, SipTrunk, UnavailableInterval
 from app.services.config_gen import generate_pjsip_extensions, generate_queues_conf
-from app.settings import Settings, get_settings
 
 router = APIRouter(prefix="/api/admin", tags=["admin-min"])
 
@@ -65,7 +64,6 @@ async def upsert_extension(
 @router.post("/reload/pjsip")
 async def reload_pjsip(
     session: Annotated[AsyncSession, Depends(get_session)],
-    settings: Annotated[Settings, Depends(get_settings)],
 ):
     out = Path("/tmp/natasterisk-generated-pjsip.conf")
     await generate_pjsip_extensions(session, out)
@@ -105,7 +103,7 @@ async def break_report(session: Annotated[AsyncSession, Depends(get_session)]):
     writer = csv.writer(buf)
     writer.writerow(["identity", "started_at", "ended_at", "duration_secs"])
     for row in result.scalars().all():
-        ended = row.ended_at or datetime.utcnow()
+        ended = row.ended_at or datetime.now(timezone.utc)
         dur = int((ended - row.started_at).total_seconds()) if row.started_at else 0
         writer.writerow(
             [

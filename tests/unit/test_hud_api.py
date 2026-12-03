@@ -5,7 +5,7 @@ from app import settings as settings_mod
 from app.db.session import configure_engine, get_session, init_db
 from app.main import app
 from app.seed import seed_defaults
-from app.security import make_hud_session_token, new_csrf_token
+from app.security import make_hud_session_token
 
 
 @pytest.fixture(autouse=True)
@@ -24,6 +24,16 @@ async def setup_db(tmp_path, monkeypatch):
             yield session
 
     app.dependency_overrides[get_session] = override_get_session
+
+    # Isolate in-memory telephony overlays across tests
+    from app.services.hold_manager import HoldManager
+    from app.services.park_overlay import ParkOverlay
+    from app.services import hold_manager as hm_mod
+    from app.services import park_overlay as park_mod
+
+    hm_mod._hold = HoldManager()
+    park_mod._park = ParkOverlay()
+
     yield
     app.dependency_overrides.clear()
     settings_mod.get_settings.cache_clear()

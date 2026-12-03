@@ -18,3 +18,8 @@ test-results/
 node_modules/
 .DS_Store
 /tmp/
+data/
+*.sqlite3
+.python-version
+.idea/
+.vscode/
