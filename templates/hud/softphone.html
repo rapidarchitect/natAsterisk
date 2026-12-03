@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>National-HUD Softphone</title>
+  <link rel="stylesheet" href="/static/css/hud.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jssip@3.10.1/dist/jssip.min.js"></script>
+</head>
+<body class="softphone" data-extension="{{ extension }}">
+  <h1>Softphone {{ extension }}</h1>
+  <div id="status">Bootstrapping…</div>
+  <div class="dialer">
+    <input id="number" placeholder="802 or 600" />
+    <div class="row">
+      <button id="btn-answer">Answer</button>
+      <button id="btn-hold">Hold</button>
+      <button id="btn-park">Park</button>
+    </div>
+    <div class="row">
+      <button id="btn-mute">Mute</button>
+      <button id="btn-reject">Reject</button>
+      <button id="btn-vm">Voicemail</button>
+    </div>
+    <div class="row">
+      <button id="btn-call">Call</button>
+      <button id="btn-hangup">Hangup</button>
+      <button id="btn-transfer">Transfer</button>
+    </div>
+    <div class="row">
+      <button id="btn-conf">Conference</button>
+      <button id="btn-merge" disabled>Merge</button>
+      <button id="btn-cancel" disabled>Cancel</button>
+    </div>
+  </div>
+  <audio id="remoteAudio" autoplay></audio>
+  <script src="/static/js/softphone.js"></script>
+</body>
+</html>

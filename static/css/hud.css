@@ -1,0 +1,103 @@
+:root {
+  --bg: #0f1720;
+  --panel: #1a2430;
+  --text: #e8eef5;
+  --accent: #3d8bfd;
+  --idle: #1e4d8c;
+  --inbound: #d97706;
+  --outbound: #16a34a;
+  --internal: #7c3aed;
+  --pumpkin: #c2410c;
+  --grey: #64748b;
+  --danger: #dc2626;
+  font-family: "Source Sans 3", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(1200px 600px at 20% -10%, #1b2a3d, var(--bg));
+  color: var(--text);
+  min-height: 100vh;
+}
+a { color: var(--accent); }
+.landing, .login {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+}
+.login-form, .landing main {
+  background: var(--panel);
+  padding: 2rem;
+  border-radius: 12px;
+  width: min(360px, 92vw);
+  display: grid;
+  gap: 0.75rem;
+}
+.login-form label { display: grid; gap: 0.25rem; }
+.login-form input, .action-bar select, .dialer input, #chat-form input {
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #0b1220;
+  color: var(--text);
+}
+button {
+  background: var(--accent);
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.error { color: #fca5a5; }
+
+.hud {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.hud-title { font-size: 1.4rem; font-weight: 700; }
+.status-bar { background: var(--panel); padding: 0.5rem 0.75rem; border-radius: 8px; }
+.action-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+.blast-strip {
+  min-height: 4.5rem;
+  background: linear-gradient(90deg, #7c2d12, #9a3412);
+  border-radius: 8px;
+  padding: 0.5rem;
+}
+.roster {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.35rem;
+  min-height: 12rem;
+}
+.card {
+  background: var(--idle);
+  border-radius: 8px;
+  padding: 0.35rem;
+  font-size: 0.75rem;
+  min-height: 3.2rem;
+}
+.card.offline { background: var(--grey); }
+.card.pumpkin { background: var(--pumpkin); }
+.card.inbound { background: var(--inbound); }
+.card.outbound { background: var(--outbound); }
+.card.internal { background: var(--internal); }
+.panel {
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+}
+.panel h2 { margin: 0 0 0.35rem; font-size: 0.85rem; letter-spacing: 0.04em; }
+.chat { min-height: 7rem; }
+#chat-log { min-height: 3.5rem; font-size: 0.85rem; }
+#holds { min-height: 4rem; }
+#parking, #queues { min-height: 6rem; }
+.softphone { padding: 1rem; max-width: 420px; margin: 0 auto; }
+.dialer .row { display: flex; gap: 0.4rem; margin: 0.4rem 0; flex-wrap: wrap; }
+#log { background: #0b1220; padding: 0.75rem; border-radius: 8px; min-height: 8rem; }
