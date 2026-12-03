@@ -1,0 +1,11 @@
+.git
+.venv
+venv
+__pycache__
+.pytest_cache
+*.db
+e2e/node_modules
+playwright-report
+test-results
+.env
+*.egg-info

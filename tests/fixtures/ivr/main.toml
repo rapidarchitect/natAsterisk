@@ -1,0 +1,28 @@
+[[sequence]]
+type = "play"
+file = "demo-greeting"
+listen = true
+
+[[sequence]]
+type = "calendar_jump"
+calendar_id = "business"
+
+[[sequence]]
+type = "queue"
+queue = "support"
+max_wait_secs = 60
+
+[[keypresses]]
+digit = "1"
+dest_type = "queue"
+dest = "support"
+
+[[keypresses]]
+digit = "0"
+dest_type = "SIP"
+dest = "801"
+
+[[keypresses]]
+digit = "#"
+dest_type = "hangup"
+dest = ""

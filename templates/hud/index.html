@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>National-HUD</title>
+  <link rel="stylesheet" href="/static/css/hud.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="hud" data-extension="{{ extension }}">
+  <header class="hud-title">National-HUD <span id="self-ext">{{ extension }}</span></header>
+  <section id="status-bar" class="status-bar">Loading…</section>
+  <section class="action-bar">
+    <button id="btn-softphone">Softphone</button>
+    <button id="btn-logout">Logout</button>
+    <select id="presence-select">
+      <option value="online">Online</option>
+      <option value="lunch">Lunch</option>
+      <option value="break">Break</option>
+      <option value="away">Away</option>
+      <option value="outbound">Outbound</option>
+      <option value="custom">Custom</option>
+    </select>
+  </section>
+  <section id="blast-strip" class="blast-strip" aria-label="Blast"></section>
+  <section id="roster" class="roster" aria-label="Roster"></section>
+  <section id="chat" class="panel chat" aria-label="Chat">
+    <h2>CHAT</h2>
+    <div id="chat-log"></div>
+    <form id="chat-form"><input id="chat-to" placeholder="ext" size="4" /><input id="chat-body" maxlength="2000" /><button>Send</button></form>
+  </section>
+  <section id="holds" class="panel" aria-label="On Hold"><h2>ON HOLD</h2><div id="holds-body"></div></section>
+  <section id="parking" class="panel" aria-label="Parking"><h2>PARKING</h2><div id="parking-body"></div></section>
+  <section id="queues" class="panel" aria-label="Queue"><h2>QUEUE</h2><div id="queues-body"></div></section>
+  <script src="/static/js/hud.js"></script>
+</body>
+</html>

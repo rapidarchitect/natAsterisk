@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>natAsterisk Dev Softphone</title>
+  <link rel="stylesheet" href="/static/css/hud.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jssip@3.10.1/dist/jssip.min.js"></script>
+</head>
+<body class="softphone">
+  <h1>Dev Softphone</h1>
+  <p>Registers to Asterisk WSS using digest auth. Default ext 801/801.</p>
+  <label>Ext <input id="ext" value="801" /></label>
+  <label>Pass <input id="pass" value="801" /></label>
+  <label>WSS <input id="wss" value="ws://localhost:8089/ws" size="40" /></label>
+  <button id="btn-reg">Register</button>
+  <button id="btn-call">Call 600 (echo)</button>
+  <button id="btn-hangup">Hangup</button>
+  <pre id="log"></pre>
+  <audio id="remoteAudio" autoplay></audio>
+  <script src="/static/js/softphone_dev.js"></script>
+</body>
+</html>

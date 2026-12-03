@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>National-HUD Login</title>
+  <link rel="stylesheet" href="/static/css/hud.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="login">
+  <form method="post" action="/hud/login" class="login-form">
+    <h1>National-HUD</h1>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <label>Extension <input name="extension" value="801" required /></label>
+    <label>Password <input name="password" type="password" value="801" required /></label>
+    <input type="hidden" name="next" value="{{ next }}" />
+    <button type="submit">Sign in</button>
+  </form>
+  <script>
+    // Open as ~⅓ width popup named national-hud when launched from opener
+    if (window.name !== 'national-hud' && window.outerWidth > 900) {
+      // leave as-is for Playwright / embedded
+    }
+  </script>
+</body>
+</html>

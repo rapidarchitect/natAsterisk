@@ -1,0 +1,82 @@
+# Host networking is used for api/asterisk because some Cloud Agent
+# environments block bridge-network TCP between containers.
+services:
+  db:
+    profiles: ["postgres"]
+    image: postgres:16-alpine
+    network_mode: host
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-national}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-national}
+      POSTGRES_DB: ${POSTGRES_DB:-nationalpbx}
+    volumes:
+      - pbx-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-national} -d ${POSTGRES_DB:-nationalpbx}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  coturn:
+    image: coturn/coturn:4.6
+    network_mode: host
+    command: ["-c", "/etc/coturn/turnserver.conf"]
+    volumes:
+      - ./docker/coturn/turnserver.conf:/etc/coturn/turnserver.conf:ro
+
+  asterisk:
+    build:
+      context: ./asterisk
+    network_mode: host
+    environment:
+      ARI_USER: ${ARI_USER:-national}
+      ARI_PASSWORD: ${ARI_PASSWORD:-national-ari-dev}
+    volumes:
+      - ./asterisk/conf:/etc/asterisk:ro
+      - asterisk-spool:/var/spool/asterisk
+      - ./sounds:/var/lib/asterisk/sounds/national:ro
+    healthcheck:
+      test: ["CMD-SHELL", "asterisk -rx 'core show version' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    network_mode: host
+    env_file:
+      - .env.example
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-sqlite+aiosqlite:////data/nationalpbx.sqlite3}
+      ARI_URL: ${ARI_URL:-http://127.0.0.1:8088/ari}
+      ARI_USER: ${ARI_USER:-national}
+      ARI_PASSWORD: ${ARI_PASSWORD:-national-ari-dev}
+      SESSION_SECRET: ${SESSION_SECRET:-dev-session-secret-change-me}
+      TURN_USER: ${TURN_USER:-national}
+      TURN_PASSWORD: ${TURN_PASSWORD:-national-turn-dev}
+      PUBLIC_HTTP_HOST: ${PUBLIC_HTTP_HOST:-localhost}
+      PUBLIC_HTTP_PORT: ${PUBLIC_HTTP_PORT:-18080}
+      ASTERISK_WS_URL: ${ASTERISK_WS_URL:-ws://localhost:8089/ws}
+      # Uvicorn still binds 8080; host port remap via script below is not available
+      # with host network — we listen on 18080 directly.
+      UVICORN_PORT: "18080"
+    volumes:
+      - api-data:/data
+    depends_on:
+      asterisk:
+        condition: service_started
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "18080"]
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:18080/healthz')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+volumes:
+  pbx-db:
+  asterisk-spool:
+  api-data:
