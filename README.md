@@ -1,65 +1,61 @@
 # natAsterisk
 
-Asterisk **24 LTS** + **Python (FastAPI)** recreation of NationalPBX telephony backend and National-HUD.
+Asterisk **LTS** (PJSIP + ARI) + **Python FastAPI** recreation of NationalPBX telephony backend and **National-HUD**.
 
 Behavioral recreation (not a line-for-line Rust port): SIP/media on Asterisk; HUD, presence, personal hold, IVR Stasis, RWI façade, and CDR on Python.
 
-## Specs
-
-- [Design](docs/superpowers/specs/2026-12-02-asterisk-python-recreation-design.md)
-- [Inventory](docs/superpowers/specs/2026-12-03-asterisk-python-recreation-inventory.md)
-- [Phase 0 plan](docs/superpowers/plans/2026-12-03-asterisk-python-phase0.md)
-
-## Quick start (Docker Compose)
+## Quick start
 
 ```bash
 cp -n .env.example .env
 docker compose up --build -d
 ./scripts/smoke-compose.sh
-open http://localhost:18080/hud/login
-open http://localhost:18080/softphone/
 ```
 
-Compose uses **host networking** for `api` / `asterisk` / `coturn` so ARI and SIP work in Cloud Agent environments where bridge TCP between containers is blocked. SIP listens on UDP **15060**; HTTP API on **18080**; ARI on **8088** (localhost only by practical use).
+Then open:
 
-| Service | URL / endpoint |
-|---------|----------------|
-| HUD login | http://localhost:18080/hud/login |
-| Softphone (dev) | http://localhost:18080/softphone/ |
+- HUD: http://localhost:18080/hud/login (`801` / `801`)
+- Softphone: http://localhost:18080/softphone/
+- API docs: http://localhost:18080/docs
+
+| Endpoint | Address |
+|----------|---------|
 | Health | http://localhost:18080/healthz |
 | ARI | http://127.0.0.1:8088/ari/ |
 | SIP UDP | udp://localhost:15060 |
-| TURN | turn:127.0.0.1:3478 — user `national` / pass `national-turn-dev` |
+| TURN | turn:127.0.0.1:3478 (`national` / `national-turn-dev`) |
 
-Asterisk image tracks current LTS builds (verified **23.5.0** in smoke); bump when 24.x base images publish.
+Park orbits: `7001–7099`, catch-all `7000`. Seed agents: `801`, `802`.
 
-### Seed extensions
+## Documentation
 
-| Ext | SIP password | Notes |
-|-----|--------------|-------|
-| `801` | `801` | Demo agent |
-| `802` | `802` | Demo agent |
-
-Park orbits: `7001–7099`, catch-all retrieve `7000`.
-
-### Environment
-
-Copy `.env.example` to `.env` (Compose loads it automatically). Defaults are safe for local demos only.
+| Doc | Purpose |
+|-----|---------|
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Dev setup, tests, Compose notes |
+| [docs/contracts.md](docs/contracts.md) | Frozen API / Stasis / env contracts |
+| [docs/national-hud-ops-runbook.md](docs/national-hud-ops-runbook.md) | HUD happy-path ops |
+| [docs/aws-ports.md](docs/aws-ports.md) | SIP 15060 / AWS parity |
+| [Design spec](docs/superpowers/specs/2026-12-02-asterisk-python-recreation-design.md) | Architecture + HUD freeze |
+| [Feature inventory](docs/superpowers/specs/2026-12-03-asterisk-python-recreation-inventory.md) | Asterisk/Python mapping |
 
 ## Architecture (Approach C)
 
-- **Asterisk 24:** PJSIP, parking, queues, ConfBridge, VoiceMail, MOH, MixMonitor, ARI Stasis apps
-- **FastAPI:** HUD API, presence, HoldManager, ParkOverlay, IVR engine, RWI façade, CDR / click-to-call, config generation
-- **coturn:** ICE/TURN for WebRTC softphone
-- **SQLite (default demo) / Postgres (`--profile postgres`):** extensions, presence, hud_messages, CDR
+```
+Browser HUD / JsSIP ──HTTP──► FastAPI (auth, hold, park, IVR, RWI, CDR)
+                           │
+                           └──ARI──► Asterisk LTS (PJSIP, parking, queues, ConfBridge, VM, MOH)
+coturn ◄── TURN/ICE ── softphone
+SQLite (demo) or Postgres ── FastAPI
+```
+
+Compose uses **host networking** for `api` / `asterisk` / `coturn` in environments where bridge TCP between containers is blocked. See [DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Development
 
 ```bash
-# API unit tests (no Asterisk required for pure Python)
-cd app && python -m pytest ../tests/unit -q
-
-# Full stack smoke
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt && pip install -e .
+pytest tests/unit -q
 ./scripts/smoke-compose.sh
 ```
 

@@ -5,8 +5,8 @@ import time
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request, Response
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -57,10 +57,6 @@ def ok(data: Any = None, message: str | None = None) -> dict:
     return body
 
 
-def err(message: str, status_code: int = 400) -> JSONResponse:
-    return JSONResponse({"status": "error", "message": message}, status_code=status_code)
-
-
 def _safe_next(next_path: str | None) -> str:
     if not next_path or not next_path.startswith("/hud") or next_path.startswith("//"):
         return "/hud"
@@ -108,7 +104,6 @@ async def hud_login_page(request: Request, next: str | None = None):
 @router.post("/hud/login")
 async def hud_login(
     request: Request,
-    response: Response,
     session: Annotated[AsyncSession, Depends(get_session)],
     settings: Annotated[Settings, Depends(get_settings)],
     extension: Annotated[str, Form()],
@@ -477,7 +472,8 @@ async def api_take(
     _: Annotated[None, Depends(require_csrf)],
 ):
     target = body.target_extension or identity
-    auto = target == identity or True  # idle registered targets get HUD-AUTO
+    # Idle registered targets (including self) get HUD-AUTO for softphone auto-answer
+    auto = True
     if body.source == "hold":
         slot = get_hold_manager().get(body.id)
         if not slot:
